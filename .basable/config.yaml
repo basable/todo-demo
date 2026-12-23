@@ -4,18 +4,17 @@ spec:
   environments:
     preview:
       virtual-cluster:
-        cpu: "1000m"
-        memory: "2Gi"
+        cpu: "2"
+        memory: "4Gi"
         storage: "1Gi"
         maxPods: 30
-      # The page (web/) is served from the environment's public bucket.
-      objectStorage:
-        website: true
+      # The page (web/) is served from the environment's public bucket: the
+      # workflow uploads it as the `static` artifact.
+      objectStorage: {}
     live:
       virtual-cluster:
-        cpu: "1000m"
-        memory: "2Gi"
+        cpu: "2"
+        memory: "4Gi"
         storage: "1Gi"
         maxPods: 30
-      objectStorage:
-        website: true
+      objectStorage: {}

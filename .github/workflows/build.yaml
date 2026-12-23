@@ -41,19 +41,10 @@ jobs:
           push: true
           tags: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
 
-      - name: Build and push the site
-        id: site
-        uses: docker/build-push-action@v6
-        with:
-          file: Dockerfile.site
-          push: true
-          tags: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}-site:${{ github.sha }}
-
       - name: Render manifests
         run: |
           cd k8s
           kustomize edit set image "${REGISTRY}/${IMAGE_NAME}=${REGISTRY}/${IMAGE_NAME}@${{ steps.build.outputs.digest }}"
-          kustomize edit set image "${REGISTRY}/${IMAGE_NAME}-site=${REGISTRY}/${IMAGE_NAME}-site@${{ steps.site.outputs.digest }}"
           kustomize build --enable-helm . > ../rendered-manifests.yaml
 
       - name: Upload rendered manifests
@@ -61,4 +52,13 @@ jobs:
         with:
           name: rendered-manifests
           path: rendered-manifests.yaml
+          retention-days: 7
+
+      # The page: the platform puts web/ into the environment's public bucket
+      # and serves / from it once the deploy has uploaded it.
+      - name: Upload the site
+        uses: actions/upload-artifact@v4
+        with:
+          name: static
+          path: web
           retention-days: 7
