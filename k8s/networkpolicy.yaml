@@ -1,7 +1,14 @@
+# Pods of an environment reach each other only where a NetworkPolicy allows
+# it, on both sides. The one connection between this project's pods is the
+# app's to postgres. Visitors through the HTTPRoute, DNS and the site-upload
+# Job's way out to the bucket (port 443) are always open. In the lowest apply
+# wave, with postgres, so they exist before anything that uses them.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: postgres-from-app-only
+  annotations:
+    basable.com/apply-wave: "-1"
 spec:
   podSelector:
     matchLabels:
@@ -13,6 +20,27 @@ spec:
         - podSelector:
             matchLabels:
               app: app
+      ports:
+        - protocol: TCP
+          port: 5432
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: app-to-postgres
+  annotations:
+    basable.com/apply-wave: "-1"
+spec:
+  podSelector:
+    matchLabels:
+      app: app
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app: postgres
       ports:
         - protocol: TCP
           port: 5432
